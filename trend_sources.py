@@ -186,3 +186,16 @@ def extract_ignix_instagram_product_signals(page_html, observed_at=None):
             "trend_evidence_type": "creator_usual" if ratio is not None and ratio > 1.0 else "views_followers_research_lead",
         })
     return out
+
+
+def facebook_public_source_status():
+    """Fail closed: ordinary creator apps cannot query Meta's research-only public archive."""
+    return {
+        "platform": "Facebook",
+        "status": "unavailable_research_access_required",
+        "signals": 0,
+        "reason": (
+            "Meta Content Library/API is a controlled-access research environment; "
+            "this project has no approved researcher access or supported general-purpose public trend API."
+        ),
+    }
