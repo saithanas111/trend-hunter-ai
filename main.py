@@ -9,6 +9,7 @@ from trend_sources import (
     extract_ignix_instagram_product_signals,
     qualifies_instagram_product_signal,
     IGNIX_PRODUCTS_URL,
+    facebook_public_source_status,
 )
 
 API_KEY = os.environ.get("GEMINI_API_KEY")
@@ -427,7 +428,8 @@ def build_report(trends, social, products, errors, queries_used=None):
              f"- Google Trends Pakistan topics fetched: {len(trends)}",
              "- Google Trends is search-interest context only; it does not qualify products as social trends.",
              "- Instagram product-trend posts must beat the creator baseline by more than 1.0x usual; raw views alone do not qualify.",
-             f"- Instagram public posts fetched for research: {len(social)}",\n             "- Facebook public trend-source status: " + facebook_public_source_status()["status"],\n             "- Facebook public trend signals collected: 0 (research-access restriction; not silently treated as covered).",
+             f"- Instagram public posts fetched for research: {len(social)}",
+             "- Facebook public trend-source status: " + facebook_public_source_status()["status"],\n             "- Facebook public trend signals collected: 0 (research-access restriction; not silently treated as covered).",
              f"- Raw Instagram hashtag observations (not trend proof by themselves): {sum(1 for p in social if p.get('source') == 'Instagram public hashtag feed via Apify')}",
              f"- Strictly qualified Instagram product trends (direct Reel, product list, views, >1.0x creator usual): {sum(1 for p in social if qualifies_instagram_product_signal(p))}",
              f"- Additional Instagram research leads using views/follower ratio (NOT creator-usual baseline): {sum(1 for p in social if p.get('trend_evidence_type') == 'views_followers_research_lead')}",
@@ -500,6 +502,8 @@ def main():
     trends, err = fetch_google_trends()
     if err: errors.append("Google Trends: " + err)
     social = []
+    facebook_status = facebook_public_source_status()
+    errors.append("Facebook public trend source unavailable: " + facebook_status["reason"])
     instagram_signals, instagram_errors = fetch_instagram_public_signals()
     social.extend(instagram_signals)
     errors += instagram_errors[:2]
