@@ -295,7 +295,14 @@ def make_queries(trends, social):
     # Only live public social-platform posts may qualify a product candidate.
     signals = []
     for item in social:
-        if not qualifies_instagram_product_signal(item):
+        strict_trend = qualifies_instagram_product_signal(item)
+        research_lead = (
+            item.get("source") == "Instagram public product Reel via Ignix tracker"
+            and isinstance(item.get("views_followers_ratio"), (int, float))
+            and item.get("views_followers_ratio") > 1.0
+            and item.get("trend_evidence_type") == "views_followers_research_lead"
+        )
+        if not strict_trend and not research_lead:
             continue
         title = (item.get("title") or "").strip()
         url = (item.get("url") or "").strip()
@@ -306,6 +313,8 @@ def make_queries(trends, social):
                 "url": url,
                 "tracker_url": item.get("trend_tracker_url") or "",
                 "metric": item.get("trend_metric") or f"views={item.get('views')}; likes={item.get('score')}; comments={item.get('comments')}; post_date={item.get('timestamp')}",
+                "evidence_type": item.get("trend_evidence_type") or ("creator_usual" if strict_trend else "unclassified"),
+                "views_followers_ratio": item.get("views_followers_ratio"),
                 "observed_at": datetime.now(timezone.utc).isoformat(),
                 "post_date": item.get("timestamp"),
             })
@@ -316,6 +325,7 @@ def make_queries(trends, social):
         "Return ONLY a JSON array of up to 8 objects with keys query, signal_title, signal_source, signal_url. "
         "Each query must be a physical product explicitly evidenced by one supplied signal. "
         "Copy signal_title, signal_source and signal_url EXACTLY from one supplied signal. "
+        "Some signals are research leads based on views/follower count, NOT creator historical usual performance; do not call them creator-usual trends. "
         "Do not invent trends, brands, popularity, sales or evidence. Ignore general news and non-product topics. "
         "If no clear product is evidenced, return []. Signals:\\n" +
         json.dumps(signals, ensure_ascii=False)
@@ -419,7 +429,9 @@ def build_report(trends, social, products, errors, queries_used=None):
              "- Instagram product-trend posts must beat the creator baseline by more than 1.0x usual; raw views alone do not qualify.",
              f"- Instagram public posts fetched for research: {len(social)}",
              f"- Raw Instagram hashtag observations (not trend proof by themselves): {sum(1 for p in social if p.get('source') == 'Instagram public hashtag feed via Apify')}",
-             f"- Qualified Instagram product trends (direct Reel, product list, views, creator-relative >1.0x usual): {sum(1 for p in social if qualifies_instagram_product_signal(p))}",
+             f"- Strictly qualified Instagram product trends (direct Reel, product list, views, >1.0x creator usual): {sum(1 for p in social if qualifies_instagram_product_signal(p))}",
+             f"- Additional Instagram research leads using views/follower ratio (NOT creator-usual baseline): {sum(1 for p in social if p.get('trend_evidence_type') == 'views_followers_research_lead')}",
+             "- Views/follower research leads may be matched to Daraz for review, but are never relabeled as creator-usual proof or auto-publish approval.",
              "- Raw hashtag observations without creator-relative performance are excluded from product matching.",
              "- Only Instagram and Facebook are in scope for social activity; no other social network is used.",
              f"- Daraz listing candidates matched: {len(products)}",
@@ -437,7 +449,8 @@ def build_report(trends, social, products, errors, queries_used=None):
         lines += ["## Google Trends Pakistan context (not used as social-trend proof)"] + [f"- {p['topic']} (traffic: {p.get('approx_traffic') or 'not provided'})" for p in trends[:15]] + [""]
     if social:
         lines += ["## Raw Instagram hashtag observations (not trend-qualified)"] + [f"- [{p.get('community')}] {p['title']} (views {p.get('views', 'not provided')}, likes {p.get('score')}, comments {p.get('comments')}, posted {p.get('timestamp', 'date unavailable')}) {p['url']}" for p in social if p.get('source') == 'Instagram public hashtag feed via Apify'][:15] + [""]
-        lines += ["## Qualified Instagram product-trend signals"] + [f"- {p['title']} ({p.get('trend_metric') or 'relative performance unavailable'}); direct Reel: {p['url']}; tracker: {p.get('trend_tracker_url') or 'not recorded'}" for p in social if qualifies_instagram_product_signal(p)][:15] + [""]
+        lines += ["## Strictly qualified Instagram product-trend signals"] + [f"- {p['title']} ({p.get('trend_metric') or 'relative performance unavailable'}); direct Reel: {p['url']}; tracker: {p.get('trend_tracker_url') or 'not recorded'}" for p in social if qualifies_instagram_product_signal(p)][:15] + [""]
+        lines += ["## Instagram views/follower research leads (not creator-usual proof)"] + [f"- {p['title']} ({p.get('trend_metric')}); direct Reel: {p['url']}; tracker: {p.get('trend_tracker_url') or 'not recorded'}" for p in social if p.get('trend_evidence_type') == 'views_followers_research_lead'][:15] + [""]
     if products:
         lines += ["## Daraz candidates"]
         for i,p in enumerate(products,1):
@@ -498,7 +511,7 @@ def main():
     try:
         query_items = make_queries(trends, social)
         queries_used = [item["query"] for item in query_items]
-        if not query_items: errors.append("No product queries were defensibly linked to a direct public Instagram post.")
+        if not query_items: errors.append("No direct public Instagram product Reel met the strict creator-usual or separately labeled views/follower research-lead criteria.")
         for candidate in query_items:
             q = candidate["query"]
             evidence = candidate["trend_evidence"]
