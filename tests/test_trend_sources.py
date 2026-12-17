@@ -4,6 +4,7 @@ from trend_sources import (
     IGNIX_PRODUCTS_URL,
     extract_ignix_instagram_product_signals,
     qualifies_instagram_product_signal,
+    facebook_public_source_status,
 )
 
 
@@ -173,6 +174,15 @@ class QualifiedSignalGateTests(unittest.TestCase):
             "trend_metric": "2x creator usual; 100K views",
             "creator_usual_ratio": 2.0,
         }))
+
+
+class FacebookSourceCoverageTests(unittest.TestCase):
+    def test_facebook_is_explicitly_unavailable_without_research_access(self):
+        status = facebook_public_source_status()
+        self.assertEqual(status["platform"], "Facebook")
+        self.assertEqual(status["status"], "unavailable_research_access_required")
+        self.assertEqual(status["signals"], 0)
+        self.assertIn("controlled-access research environment", status["reason"])
 
 
 if __name__ == "__main__":
