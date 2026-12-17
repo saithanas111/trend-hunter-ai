@@ -54,3 +54,12 @@ No product was published because a current authorized Daraz affiliate URL and an
 - The GitHub repo's automatic Trend Hunter workflow and Meta publishing workflow are both active. The current structured queue has 0 items; no stale candidate was promoted.
 - Windsor action inventory confirms Facebook Page post/reel creation and Messenger replies are supported at the connector level. However, profile editing was not exposed in the available action list. Facebook Messenger reply requires the person to message first and is limited to the 24-hour window; this does not provide comment-triggered ORDER DMs. Instagram actions exist but no connected Instagram account is present.
 - No product published in this pass. The candidate was kept research-only because creator-usual evidence, exact current Daraz variant/stock, a tested affiliate URL, and reviewed true-3D CGI video are not all present. This preserves the fail-closed queue policy.
+
+
+## Facebook Page activity — 2026-12-17
+- Successfully published a Page introduction post through the connected Facebook Organic account (Page ID 1212885835249403).
+- Confirmed post ID: 1212885835249403_122132466333459095.
+- This is a page-introduction post, not a product promotion and not counted as a product/Reel campaign post.
+- No product post was published: the live Instagram evidence currently gives views/followers rather than creator-usual baseline, and the matching Daraz category snapshot does not verify the exact variant, live checkout stock, or an affiliate URL. The matching trend signal is documented here: https://ignix.social/trends/instagram/products . Daraz category lead: https://www.daraz.pk/tag/astronaut-galaxy-projector/ .
+- Today's Daraz listing results show an astronaut projector category lead at Rs.945, 4.7/5, 989 ratings, 6.1K sold (Jm Jadoon), but the direct indexed product page is an older, different variant/price snapshot; no affiliate URL was generated or tested. Do not use the category URL as an affiliate link.
+- Current public trend ranking: Hookia reports holiday tree lights (+1.1M views in 7 days), bicycle turn-signal lights (+300K), softball game projector (+240K), running safety light (+220K), travel neck pillow (+170K). These are category-level trend signals, not exact product/brand matches or proof of sales: https://hookia.io/winning-products .
