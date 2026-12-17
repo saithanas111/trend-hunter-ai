@@ -13,7 +13,7 @@ from trend_sources import (
 
 API_KEY = os.environ.get("GEMINI_API_KEY")
 client = genai.Client(api_key=API_KEY) if API_KEY else None
-MODELS = [m.strip() for m in os.environ.get("GEMINI_MODELS", os.environ.get("GEMINI_MODEL", "gemini-3.8-flash,gemini-3.7-flash,gemini-3.6-flash")).split(",") if m.strip()]
+MODELS = [m.strip().removeprefix("models/") for m in os.environ.get("GEMINI_MODELS", os.environ.get("GEMINI_MODEL", "")).split(",") if m.strip()]
 CLOUDINARY = {k: os.environ.get(k) for k in ("CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET")}
 HEADERS = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/125 Safari/537.36"}
 TRENDS_URL = "https://trends.google.com/trending/rss?geo=PK"
@@ -238,6 +238,8 @@ def search_daraz(query, limit=4):
     return found, None
 
 def available_gemini_models():
+    # Use an explicitly configured model only when supplied. Otherwise discover
+    # models that this API key can actually call instead of guessing model IDs.
     if MODELS:
         return MODELS
     if not client:
@@ -247,13 +249,17 @@ def available_gemini_models():
         for model in client.models.list():
             name = getattr(model, "name", "") or ""
             actions = getattr(model, "supported_actions", []) or []
-            if name and (not actions or "generateContent" in actions):
-                clean = name.removeprefix("models/")
+            clean = name.removeprefix("models/")
+            if clean and (not actions or "generateContent" in actions):
                 if "flash" in clean.lower():
                     available.append(clean)
-        return available[:12]
-    except Exception:
-        return ["gemini-3.8-flash"]
+        return sorted(set(available), reverse=True)[:12]
+    except Exception as exc:
+        raise RuntimeError(
+            "Could not list Gemini models for this API key. Check GEMINI_API_KEY "
+            "and Google AI project permissions. Set GEMINI_MODEL only to a model "
+            "ID returned by the Gemini API."
+        ) from exc
 
 def gemini_text(prompt):
     if not client:
