@@ -60,18 +60,41 @@ Boss's message:
 """
     client = get_client()
     errors = []
-    model = "gemini-3.8-flash"
-    for attempt, delay in enumerate((0, 3, 8), start=1):
+    configured = os.environ.get("GEMINI_MODELS", os.environ.get("GEMINI_MODEL", "")).strip()
+    if configured:
+        models = [name.strip().removeprefix("models/") for name in configured.split(",") if name.strip()]
+    else:
         try:
-            if delay:
-                import time
-                time.sleep(delay)
-            result = client.models.generate_content(model=model, contents=prompt)
-            if result.text and result.text.strip():
-                return {"reply": result.text.strip()}
-            errors.append(f"{model}: empty response")
+            models = []
+            for model_info in client.models.list():
+                name = (getattr(model_info, "name", "") or "").removeprefix("models/")
+                actions = getattr(model_info, "supported_actions", []) or []
+                if name and (not actions or "generateContent" in actions) and "flash" in name.lower():
+                    models.append(name)
+            models = sorted(set(models), reverse=True)[:8]
         except Exception as exc:
-            errors.append(f"{model} attempt {attempt}: {str(exc)[:160]}")
+            raise HTTPException(
+                status_code=503,
+                detail="Gemini model list could not be loaded. Check the API key and Google AI project permissions."
+            ) from exc
+    if not models:
+        raise HTTPException(status_code=503, detail="No Gemini Flash model supporting generateContent is available for this API key.")
+    for model in models:
+        for attempt, delay in enumerate((0, 3), start=1):
+            try:
+                if delay:
+                    import time
+                    time.sleep(delay)
+                result = client.models.generate_content(model=model, contents=prompt)
+                if result.text and result.text.strip():
+                    return {"reply": result.text.strip()}
+                errors.append(f"{model}: empty response")
+            except Exception as exc:
+                errors.append(f"{model} attempt {attempt}: {str(exc)[:160]}")
+                message = str(exc).lower()
+                if attempt == 1 and any(code in message for code in ("503", "429", "unavailable", "high demand", "deadline")):
+                    continue
+                break
 
     print("Gemini chat errors:", " | ".join(errors))
     raise HTTPException(
