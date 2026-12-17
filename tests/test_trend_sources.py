@@ -49,6 +49,23 @@ class IgnixInstagramProductSignalTests(unittest.TestCase):
         self.assertIn("13.8x creator usual", rows[0]["trend_metric"])
         self.assertTrue(qualifies_instagram_product_signal(rows[0]))
 
+    def test_current_ignix_views_followers_ratio_is_a_research_lead_not_creator_usual(self):
+        html = """
+        <h2>Rising on Instagram</h2>
+        <div>294.1× followers ▶ 3.2M views 0:57
+        Turn any bedroom into a magical galaxy! This adorable astronaut projector creates dreamy nebula lights.
+        <a href="https://www.instagram.com/reel/DfxB0teCsOy/">Watch the Reel</a>
+        @emma.glowfinds · 10.8K followers</div>
+        <h2>What counts as a trend here</h2>
+        """
+        rows = extract_ignix_instagram_product_signals(html)
+        self.assertEqual(len(rows), 1)
+        self.assertIn("astronaut projector", rows[0]["title"].lower())
+        self.assertEqual(rows[0]["views_followers_ratio"], 294.1)
+        self.assertEqual(rows[0]["trend_evidence_type"], "views_followers_research_lead")
+        self.assertIn("NOT creator-usual baseline", rows[0]["trend_metric"])
+        self.assertFalse(qualifies_instagram_product_signal(rows[0]))
+
     def test_creator_summary_ratio_can_be_matched_to_card(self):
         html = """
         <div>Furthest above usual @creator 8.4× usual</div>
