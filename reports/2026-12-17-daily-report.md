@@ -35,3 +35,12 @@ No product was published because a current authorized Daraz affiliate URL and an
 - Verify exact variant, current price, checkout availability, seller, ratings and sold counter for each selected product.
 - Create and review distinct real 3D CGI vertical videos (not static-image zooms).
 - Publish only after all checks pass; then record platform-confirmed post IDs/URLs and metrics.
+
+
+## Live connector re-check — 2026-12-17 19:45 PKT
+- Windsor connector inventory confirms Facebook Organic account "trending finds" (Page ID 1212885835249403) is connected and supports feed posts, Reels, and Messenger replies (within the 24-hour reply window).
+- Instagram publishing actions exist, but there is no connected account under the Instagram connector. The previous handle `official.trending.finds` appears under `instagram_public` as inactive with reason `password_changed`.
+- Reconnect OAuth URL: https://onboard.windsor.ai/connect?connector=instagram_public&next=/instagram_public/authorize&user=MjE0ODY4ODYyNw.t5UM4dezx24iSMd2RNW8QU5r444
+- Reconnect is blocked by Windsor Free plan account quota: limit 1, currently used by Facebook Organic. The manage link is https://onboard.windsor.ai/connect?next=/app/facebook_organic&user=MjE0ODY4ODYyNw.t5UM4dezx24iSMd2RNW8QU5r444 . Removing Facebook would free the slot but would disconnect the currently working Page; no such destructive change was made.
+- Instagram messaging/reply actions are available only once a connected Instagram professional account is restored. Facebook Messenger send_message is supported only for a person who first messaged the Page, within 24 hours; it is not comment-triggered affiliate-link DM automation.
+- No safe post was published: the social trend leads are not sufficient to pass the project's stricter direct-post + creator-usual-performance gate and exact Daraz affiliate URL/stock/variant/video checks. A generic trend-ranking page or Daraz category page is not a publishable product proof.
