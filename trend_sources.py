@@ -116,7 +116,7 @@ def extract_ignix_instagram_product_signals(page_html, observed_at=None):
         if ratio is None:
             ratio = _relative_performance(section, username)
         followers_ratio_match = re.search(
-            r"([0-9]+(?:\\.[0-9]+)?)\\s*[×x]\\s*followers",
+            r"([0-9]+(?:\.[0-9]+)?)\s*[×x]\s*followers",
             context_text,
             re.IGNORECASE,
         )
@@ -150,7 +150,7 @@ def extract_ignix_instagram_product_signals(page_html, observed_at=None):
             caption = caption.split("#", 1)[0]
             caption = re.sub(r"\s+", " ", caption).strip(" .;")
             if not re.search(
-                r"\b(?:mat|toaster|pen|nails|train|iron|lock|lights|tiles|gadget|organizer|organiser|blender|camera|charger|cable|earbuds|headphones|power bank|lamp|vacuum)\b",
+                r"\b(?:mat|toaster|pen|nails|train|iron|lock|lights|tiles|gadget|organizer|organiser|blender|camera|charger|cable|earbuds|headphones|power bank|lamp|vacuum|projector|infuser|table|ball|printer|dispenser|shelf|dryer|air fryer|toy)\b",
                 caption,
                 re.IGNORECASE,
             ):
