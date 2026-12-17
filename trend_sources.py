@@ -115,7 +115,16 @@ def extract_ignix_instagram_product_signals(page_html, observed_at=None):
         ratio = _relative_performance(context_text, username)
         if ratio is None:
             ratio = _relative_performance(section, username)
-        if ratio is None or ratio <= 1.0:
+        followers_ratio_match = re.search(
+            r"([0-9]+(?:\\.[0-9]+)?)\\s*[×x]\\s*followers",
+            context_text,
+            re.IGNORECASE,
+        )
+        followers_ratio = float(followers_ratio_match.group(1)) if followers_ratio_match else None
+        # Ignix currently reports views relative to follower count, not the
+        # creator's historical usual views. Keep that as a separate research
+        # lead and never mislabel it as creator-usual performance.
+        if (ratio is None or ratio <= 1.0) and (followers_ratio is None or followers_ratio <= 1.0):
             continue
 
         url = match.group(0).rstrip("/")
@@ -149,10 +158,17 @@ def extract_ignix_instagram_product_signals(page_html, observed_at=None):
             product_list = caption
         views = re.sub(r"\s+", "", views_match.group(1)).upper()
         followers = re.sub(r"\s+", "", creator_match.group(2)).upper()
-        metric = (
-            f"{ratio:g}x creator usual; {views} views in the current weekly "
-            f"Instagram product-trend snapshot; creator followers {followers}"
-        )
+        if ratio is not None and ratio > 1.0:
+            metric = (
+                f"{ratio:g}x creator usual; {views} views in the current weekly "
+                f"Instagram product-trend snapshot; creator followers {followers}"
+            )
+        else:
+            metric = (
+                f"{followers_ratio:g}x views/followers (NOT creator-usual baseline); "
+                f"{views} views in the current weekly Instagram product-trend snapshot; "
+                f"creator followers {followers}"
+            )
         out.append({
             "title": f"Instagram product Reel featuring: {product_list}",
             "community": "Instagram public product trends",
@@ -166,5 +182,7 @@ def extract_ignix_instagram_product_signals(page_html, observed_at=None):
             "trend_tracker_url": IGNIX_PRODUCTS_URL,
             "trend_metric": metric,
             "creator_usual_ratio": ratio,
+            "views_followers_ratio": followers_ratio,
+            "trend_evidence_type": "creator_usual" if ratio is not None and ratio > 1.0 else "views_followers_research_lead",
         })
     return out
