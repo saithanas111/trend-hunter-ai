@@ -13,11 +13,14 @@ class SalesAssistantTests(unittest.TestCase):
         self.assertEqual(detect_intent("Product damaged aya"), "complaint")
 
     def test_never_invents_price_or_affiliate_link(self):
-        result = draft_reply({"message": "Price and order link?"})
-        self.assertIn("exact current price", result["reply"])
-        self.assertIn("not verify", result["reply"])
-        self.assertFalse(result["send_allowed"])
-        self.assertEqual(result["status"], "draft_only")
+        price = draft_reply({"message": "Price?"})
+        order = draft_reply({"message": "Order link send karo"})
+        self.assertIn("exact current price", price["reply"])
+        self.assertIn("Ghalat price", price["reply"])
+        self.assertIn("verify nahi hua", order["reply"])
+        self.assertFalse(price["send_allowed"])
+        self.assertFalse(order["send_allowed"])
+        self.assertEqual(price["status"], "draft_only")
 
     def test_uses_only_supplied_verified_facts(self):
         result = draft_reply(
