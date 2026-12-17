@@ -9,11 +9,18 @@ on:
     branches: [main]
     paths:
       - "main.py"
+      - "app.py"
+      - "chat.html"
+      - "requirements.txt"
       - "trend_sources.py"
       - "prepare_queue.py"
       - "generate_reel.py"
       - "queue_gate.py"
       - "validate_queue.py"
+      - "publish_instagram.py"
+      - "publish_facebook.py"
+      - "publish_limits.py"
+      - "publish_run_status.py"
       - "tests/**"
       - "daraz_candidates.json"
       - ".github/workflows/trend-hunter.yml"
